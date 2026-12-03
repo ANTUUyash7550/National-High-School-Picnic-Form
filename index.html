@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>National High School — School Picnic Tracker</title>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --yes-bg: #dcfce7;
+      --yes-text: #166534;
+      --yes-border: #86efac;
+      --no-bg: #fee2e2;
+      --no-text: #991b1b;
+      --no-border: #fca5a5;
+      --excel: #15803d;
+      --excel-hover: #166534;
+      --danger: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text .subtitle {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sync-online {
+      background: var(--yes-bg);
+      color: var(--yes-text);
+    }
+    .sync-online .sync-dot { background: #16a34a; }
+
+    .sync-loading {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .sync-loading .sync-dot { background: #d97706; }
+
+    .sync-error {
+      background: var(--no-bg);
+      color: var(--no-text);
+    }
+    .sync-error .sync-dot { background: #dc2626; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-owner-active {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: var(--no-border);
+    }
+
+    .btn-owner-active:hover {
+      background: #fee2e2;
+    }
+
+    .btn-excel {
+      background: var(--excel);
+      color: #ffffff;
+      border-color: var(--excel);
+    }
+
+    .btn-excel:hover {
+      background: var(--excel-hover);
+      border-color: var(--excel-hover);
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.stat-yes {
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      border-color: #bbf7d0;
+    }
+
+    .stat-card.stat-no {
+      background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+      border-color: #fecaca;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+
+    .stat-yes .stat-value { color: var(--yes-text); }
+    .stat-no .stat-value { color: var(--no-text); }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      margin-bottom: 16px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-group input[type="text"],
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface-subtle);
+      outline: none;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group select:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .willing-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .willing-toggle input {
+      display: none;
+    }
+
+    .willing-option {
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    #willing-yes:checked + .willing-option {
+      background: var(--yes-bg);
+      border-color: #16a34a;
+      color: var(--yes-text);
+    }
+
+    #willing-no:checked + .willing-option {
+      background: var(--no-bg);
+      border-color: #dc2626;
+      color: var(--no-text);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* List Controls */
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .count-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filters-bar input,
+    .filters-bar select {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.875rem;
+      background: var(--surface-subtle);
+      color: var(--text);
+      outline: none;
+    }
+
+    .filters-bar input {
+      flex: 1 1 180px;
+    }
+
+    .filters-bar input:focus,
+    .filters-bar select:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-toggle-active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-yes {
+      background: var(--yes-bg);
+      color: var(--yes-text);
+    }
+
+    .badge-no {
+      background: var(--no-bg);
+      color: var(--no-text);
+    }
+
+    .btn-delete {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal-card input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary-sm {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      z-index: 1100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <img
+          src="data:image/jpeg;base64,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"
+          alt="National High School Logo"
+          class="brand-logo"
+        />
+        <div class="brand-text">
+          <h1>National High School</h1>
+          <div class="subtitle">School Picnic Tracker</div>
+          <div id="sync-pill" class="sync-pill sync-loading">
+            <span class="sync-dot"></span>
+            <span id="sync-text">Connecting to Google Sheets…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" onclick="syncFromSheet(true)" title="Refresh live list">
+          ↻ Refresh
+        </button>
+        <button id="btn-owner" class="btn" onclick="handleOwnerToggle()">
+          🔒 Owner Mode
+        </button>
+        <button class="btn btn-excel" onclick="downloadExcel()">
+          ⬇ Download Excel
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div id="stat-total" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-yes">
+        <div class="stat-label">Going (Yes)</div>
+        <div id="stat-yes" class="stat-value">0</div>
+      </div>
+      <div class="stat-card stat-no">
+        <div class="stat-label">Not Going (No)</div>
+        <div id="stat-no" class="stat-value">0</div>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      <!-- Entry Form -->
+      <section class="card">
+        <div class="card-title">Add Student Entry</div>
+        <p class="card-desc">Teacher name &amp; class stay filled for rapid entry.</p>
+
+        <form id="entry-form" onsubmit="handleAddEntry(event)">
+          <div class="form-group">
+            <label for="teacher-name">Teacher Name *</label>
+            <input
+              type="text"
+              id="teacher-name"
+              placeholder="e.g. Mrs. Sharma"
+              required
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="student-class">Class *</label>
+            <input
+              type="text"
+              id="student-class"
+              list="class-suggestions"
+              placeholder="e.g. 5th A or FYJC"
+              required
+            />
+            <datalist id="class-suggestions">
+              <option value="Nursery"></option>
+              <option value="Jr. KG"></option>
+              <option value="Sr. KG"></option>
+              <option value="1st"></option>
+              <option value="2nd"></option>
+              <option value="3rd"></option>
+              <option value="4th"></option>
+              <option value="5th"></option>
+              <option value="6th"></option>
+              <option value="7th"></option>
+              <option value="8th"></option>
+              <option value="9th"></option>
+              <option value="10th"></option>
+              <option value="11th (FYJC)"></option>
+              <option value="12th (SYJC)"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="student-name">Student Name *</label>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="e.g. Aarav Patel"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Willing to Go? *</label>
+            <div class="willing-toggle">
+              <input type="radio" id="willing-yes" name="willing" value="Yes" checked />
+              <label for="willing-yes" class="willing-option">✓ Yes</label>
+              <input type="radio" id="willing-no" name="willing" value="No" />
+              <label for="willing-no" class="willing-option">✕ No</label>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit" class="btn-submit">+ Add Student</button>
+        </form>
+      </section>
+
+      <!-- Live Shared List -->
+      <section class="card">
+        <div class="list-header">
+          <div class="card-title">
+            Live Shared List
+            <span id="list-count" class="count-badge">0</span>
+          </div>
+          <button id="btn-my-entries" class="btn" onclick="toggleMyEntries()">
+            My Entries Only
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search student or teacher..."
+            oninput="renderTable()"
+          />
+          <select id="filter-class" onchange="renderTable()">
+            <option value="All">All Classes</option>
+          </select>
+          <select id="filter-status" onchange="renderTable()">
+            <option value="All">All Status</option>
+            <option value="Yes">Going (Yes)</option>
+            <option value="No">Not Going (No)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Teacher</th>
+                <th>Willing</th>
+                <th id="th-action" class="hidden" style="width: 60px; text-align: center;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <tr>
+                <td colspan="5" class="empty-state">Loading entries…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Owner PIN Modal -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Owner Mode</h3>
+      <p>Enter the owner PIN to enable deleting entries.</p>
+      <input
+        type="password"
+        id="pin-input"
+        inputmode="numeric"
+        placeholder="Enter PIN"
+        onkeydown="if(event.key==='Enter') verifyPin()"
+      />
+      <div class="modal-actions">
+        <button class="btn" onclick="closePinModal()">Cancel</button>
+        <button class="btn btn-primary-sm" onclick="verifyPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- CONFIGURATION ---
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSNKKJZnsEQfSKGKMNRSumIBEP9C6d6Ln5fDVdtOlD5JMMpIsfA9uABxcedAgm_kg/exec";
+    const OWNER_PIN = "1234";
+    const STORAGE_KEY = "nhs_picnic_entries_v1";
+    // ---------------------
+
+    let entries = [];
+    let isOwner = false;
+    let myEntriesOnly = false;
+    let isSyncing = false;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // Restore last teacher & class for convenience
+      const lastTeacher = localStorage.getItem("nhs_last_teacher");
+      const lastClass = localStorage.getItem("nhs_last_class");
+      if (lastTeacher) document.getElementById("teacher-name").value = lastTeacher;
+      if (lastClass) document.getElementById("student-class").value = lastClass;
+
+      // Load local cache immediately so UI is instant
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        try {
+          entries = JSON.parse(cached);
+        } catch (e) {
+          entries = [];
+        }
+      }
+      refreshClassFilterOptions();
+      updateSummary();
+      renderTable();
+
+      // Fetch live data from Google Sheet
+      syncFromSheet(false);
+
+      // Auto-sync every 15 seconds
+      setInterval(() => syncFromSheet(false), 15000);
+    });
+
+    function setSyncStatus(state, message) {
+      const pill = document.getElementById("sync-pill");
+      const text = document.getElementById("sync-text");
+      pill.className = "sync-pill " + (
+        state === "online" ? "sync-online" :
+        state === "loading" ? "sync-loading" : "sync-error"
+      );
+      text.textContent = message;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    async function syncFromSheet(showFeedback) {
+      if (isSyncing || !GOOGLE_SCRIPT_URL) return;
+      isSyncing = true;
+      if (showFeedback) setSyncStatus("loading", "Refreshing…");
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (data && data.status === "ok" && Array.isArray(data.entries)) {
+          entries = data.entries.slice().reverse();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+          refreshClassFilterOptions();
+          updateSummary();
+          renderTable();
+          setSyncStatus("online", "Synced with Google Sheets");
+          if (showFeedback) showToast("List refreshed from Google Sheets");
+        } else {
+          throw new Error("Unexpected response");
+        }
+      } catch (err) {
+        console.warn("Google Sheets sync error:", err);
+        setSyncStatus("error", "Sync Error — Check Deployment");
+        if (showFeedback) showToast("Could not reach Google Sheet");
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function handleAddEntry(e) {
+      e.preventDefault();
+
+      const teacherInput = document.getElementById("teacher-name");
+      const classInput = document.getElementById("student-class");
+      const studentInput = document.getElementById("student-name");
+
+      const teacher = teacherInput.value.trim();
+      const className = classInput.value.trim();
+      const student = studentInput.value.trim();
+      const willing = document.querySelector('input[name="willing"]:checked').value;
+
+      if (!teacher || !className || !student) return;
+
+      const newEntry = {
+        id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
+        timestamp: new Date().toISOString(),
+        teacher,
+        className,
+        student,
+        willing
+      };
+
+      // Remember teacher & class for rapid batch entry
+      localStorage.setItem("nhs_last_teacher", teacher);
+      localStorage.setItem("nhs_last_class", className);
+
+      // Optimistic UI update
+      entries.unshift(newEntry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      refreshClassFilterOptions();
+      updateSummary();
+      renderTable();
+
+      // Clear student name & refocus immediately
+      studentInput.value = "";
+      studentInput.focus();
+      showToast(`Added ${student} (${willing})`);
+
+      // Send to Google Sheet
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(newEntry)
+          });
+          setSyncStatus("online", "Synced with Google Sheets");
+        } catch (err) {
+          console.error("Failed to save to Google Sheet:", err);
+          setSyncStatus("error", "Sync Error — Saved Locally");
+        }
+      }
+    }
+
+    async function deleteEntry(id) {
+      const target = entries.find(item => String(item.id) === String(id));
+      const label = target ? target.student : "this entry";
+      if (!confirm(`Remove ${label} from the list?`)) return;
+
+      entries = entries.filter(item => String(item.id) !== String(id));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      refreshClassFilterOptions();
+      updateSummary();
+      renderTable();
+      showToast(`Removed ${label}`);
+
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", id: String(id) })
+          });
+        } catch (err) {
+          console.error("Failed to delete from Google Sheet:", err);
+        }
+      }
+    }
+
+    function refreshClassFilterOptions() {
+      const select = document.getElementById("filter-class");
+      const currentVal = select.value;
+      const uniqueClasses = Array.from(
+        new Set(entries.map(e => (e.className || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      select.innerHTML = '<option value="All">All Classes</option>';
+      uniqueClasses.forEach(cls => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        select.appendChild(opt);
+      });
+
+      if (uniqueClasses.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function updateSummary() {
+      const total = entries.length;
+      const yesCount = entries.filter(e => e.willing === "Yes").length;
+      const noCount = entries.filter(e => e.willing === "No").length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-yes").textContent = yesCount;
+      document.getElementById("stat-no").textContent = noCount;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("table-body");
+      const actionTh = document.getElementById("th-action");
+      actionTh.classList.toggle("hidden", !isOwner);
+
+      const search = document.getElementById("search-input").value.trim().toLowerCase();
+      const classFilter = document.getElementById("filter-class").value;
+      const statusFilter = document.getElementById("filter-status").value;
+      const currentTeacher = (
+        document.getElementById("teacher-name").value.trim() ||
+        localStorage.getItem("nhs_last_teacher") ||
+        ""
+      ).toLowerCase();
+
+      const filtered = entries.filter(item => {
+        const student = (item.student || "").toLowerCase();
+        const teacher = (item.teacher || "").toLowerCase();
+        const cls = item.className || "";
+        const willing = item.willing || "";
+
+        const matchSearch = !search || student.includes(search) || teacher.includes(search) || cls.toLowerCase().includes(search);
+        const matchClass = classFilter === "All" || cls === classFilter;
+        const matchStatus = statusFilter === "All" || willing === statusFilter;
+        const matchMine = !myEntriesOnly || (currentTeacher && teacher === currentTeacher);
+
+        return matchSearch && matchClass && matchStatus && matchMine;
+      });
+
+      document.getElementById("list-count").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        const colSpan = isOwner ? 5 : 4;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${colSpan}" class="empty-state">
+              ${entries.length === 0
+                ? "No student entries yet. Add a student using the form to get started."
+                : "No entries match your current filter."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${escapeHtml(item.student)}</strong></td>
+          <td>${escapeHtml(item.className)}</td>
+          <td>${escapeHtml(item.teacher)}</td>
+          <td>
+            <span class="badge ${item.willing === "Yes" ? "badge-yes" : "badge-no"}">
+              ${escapeHtml(item.willing)}
+            </span>
+          </td>
+          <td class="${isOwner ? "" : "hidden"}" style="text-align: center;">
+            <button
+              class="btn-delete"
+              onclick="deleteEntry('${escapeJs(item.id)}')"
+              title="Delete entry"
+              aria-label="Delete entry"
+            >&times;</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleMyEntries() {
+      const currentTeacher = (
+        document.getElementById("teacher-name").value.trim() ||
+        localStorage.getItem("nhs_last_teacher") ||
+        ""
+      );
+      if (!myEntriesOnly && !currentTeacher) {
+        showToast("Enter your Teacher Name first to filter your entries");
+        document.getElementById("teacher-name").focus();
+        return;
+      }
+      myEntriesOnly = !myEntriesOnly;
+      document.getElementById("btn-my-entries").classList.toggle("btn-toggle-active", myEntriesOnly);
+      renderTable();
+    }
+
+    function handleOwnerToggle() {
+      if (isOwner) {
+        isOwner = false;
+        const btn = document.getElementById("btn-owner");
+        btn.textContent = "🔒 Owner Mode";
+        btn.classList.remove("btn-owner-active");
+        renderTable();
+        showToast("Owner Mode locked");
+      } else {
+        document.getElementById("pin-modal").classList.remove("hidden");
+        const input = document.getElementById("pin-input");
+        input.value = "";
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pin-input").value.trim();
+      if (entered === OWNER_PIN) {
+        isOwner = true;
+        const btn = document.getElementById("btn-owner");
+        btn.textContent = "🔓 Exit Owner Mode";
+        btn.classList.add("btn-owner-active");
+        closePinModal();
+        renderTable();
+        showToast("Owner Mode unlocked");
+      } else {
+        alert("Incorrect PIN");
+        document.getElementById("pin-input").value = "";
+        document.getElementById("pin-input").focus();
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-modal").classList.add("hidden");
+      document.getElementById("pin-input").value = "";
+    }
+
+    function downloadExcel() {
+      if (entries.length === 0) {
+        showToast("No entries to export yet");
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+
+      const picnicRows = entries.map(e => ({
+        "Student Name": e.student || "",
+        "Class": e.className || "",
+        "Teacher": e.teacher || "",
+        "Willing": e.willing || ""
+      }));
+
+      const goingRows = entries
+        .filter(e => e.willing === "Yes")
+        .map(e => ({
+          "Student Name": e.student || "",
+          "Class": e.className || "",
+          "Teacher": e.teacher || "",
+          "Willing": e.willing || ""
+        }));
+
+      const wsPicnic = XLSX.utils.json_to_sheet(picnicRows);
+      const wsGoing = XLSX.utils.json_to_sheet(
+        goingRows.length > 0
+          ? goingRows
+          : [{ "Student Name": "No students marked Yes yet", "Class": "", "Teacher": "", "Willing": "" }]
+      );
+
+      // Set readable column widths
+      const colWidths = [{ wch: 24 }, { wch: 14 }, { wch: 22 }, { wch: 12 }];
+      wsPicnic["!cols"] = colWidths;
+      wsGoing["!cols"] = colWidths;
+
+      XLSX.utils.book_append_sheet(wb, wsPicnic, "Picnic");
+      XLSX.utils.book_append_sheet(wb, wsGoing, "Going only");
+
+      XLSX.writeFile(wb, "National_High_School_Picnic_List.xlsx");
+      showToast("Excel file downloaded");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/['"\\]/g, "");
+    }
+  </script>
+</body>
+</html>
