@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>National High School — School Picnic Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS (xlsx) CDN for Two-Sheet Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & SCHOOL BRANDING                                              -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+      <!-- Left Side: Embedded School Logo, Title & Live Sync Badge -->
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <div class="w-16 h-16 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0 p-1">
+          <img
+            src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACWAJMDASIAAhEBAxEB/8QAHAABAAIDAQEBAAAAAAAAAAAAAAUGAgMEBwEI/8QARBAAAQMDAwEEBwUFBQcFAAAAAQIDBAAFEQYSITETFEFRBxUiQmFxgSMyYoKRFkNSlKEzNFVysURWwdHS4vBTY3OSlf/EABkBAAMBAQEAAAAAAAAAAAAAAAACAwEEBf/EAC4RAAIBAwIEBQMEAwAAAAAAAAABAgMRIRIxQVGh8AQTInGRBTJhQrHR8YHB4f/aAAwDAQACEQMRAD8A/VNKUoAUpSgBSlKAFKUzQApWh6dFjnD0lls/jWB/rWLdzgvHDcyMs/hdSf8AjW2Zl0dNKAg0rDRSlKAFKUoAUpSgDBXWlFdaUopnSlKYYUpSgBXBdb7As6Ud6ew46cNMoSVuunySgcmuC43qVMmOWqxhC5LfEiU4MtRM+BHvLx0R9TgdeWS5Y9CRlXCe+7Imv+yXljtZUtX8CEjk/wCVOAPKnjDNuhOU+Xybw/qS8DLDTFkjnoqQA9II/wAgOxP1KvlXLAstnv4kF66z7yY7yo7wdkqShDifvJ2I2p4+VQGrtb3h6FbbhpSTHVFnN5ipDYW7LfByWilX3EhCVFR654rPQF6YlaruLsUEQ7/DZu7OOiXB9m8n5ggVfypKDlt338M5/Ni5qO5ql37TVpg3V9rSkI+rLm3bXErbRlZUUjtASDx7XT4VOIXphT96RcbZYo0W1uIQ48oNnAUkKysbRs69MnNU3UXo3mXaTrKW3aVOTnZkd+2uqc2hYwnfjnHgeTWerbROgPXSTNihcW4X6DIDIcRukMttjeEgkAkFPQ+Aq3l05WSln+vz7ktc43co4/v/AIWuXD0fbrU5eYs1UGKgpBkW2UsAFRAA2pJBOSOMVJ911JbR2kScxdmMZ7GYkNPY+DiBgn5p+teSxy3L0pbhJjux7ZKlztQzVNDYA02o9mgKHAJVtxjy4r1PRXrC26Gtq7o89Km927VQdXlairKgjJ6kAgVOtS0K7d82z33gpRqa3tbHAkLbqaLMkiDJbet9wIz3WUAlSvigj2Vj4pJ+lTFeZ6P1Fcde9lHv9rhSLfNjLltOx21p7o4lzZ2SlE/2g65SQRVn77O0moJuT7k20E4TNXy7F8g9/En8fUe951GpS0y08S1Orqjq4FlpXxC0rSFJIUkjIIOQRX2olxSlKAMFdaUV1pSimdKUphhUFfLjKky0WS1uFuW6ne/IAz3Rnpu/znkJHzPQVIXm5t2e2vzXUqWG0+yhPVxR4SkfEkgfWoZtxrSGn5N0u5L0uQoOyi2MqdeWQlLaPgMhCR8PnTwXEnOXA0m7RNN5sUSOiI642RbXJDg2Tn9pURnOSrOMk8kmvOGbpc9VJhWyddDJmynFKivLaS1KtFyaG4tqSn90cEA+RrRDjwprc6DZWJN5t77xMmwyVhmdbXAogLjqJxhJ44PhXrWmNLN2phmVPDM28dn2blwUwlL7iPBKlDqQMAnxxXa9NBO+X33+fymcUdVZ2WF33/DIK0+jSLMhOG+sgCU63OVAZcIRElbcOKbWkg7VnqOlXWBbYdrjIjQorMZhsYS20gJSPoK6CQkc1DTb+AgpibSpxDqW3F8JS8j92oHpkA/pXHKpOe7OyMIU9iZrmuFshXaOY0+IxLYJyW3mwtOfka8+uHpXsEWUQu+tnLsZ9LTOXFJQRhxB2g9MZI+Nc0f0wafTgqvK0KQmW4EvtrQHFFf2SckeX6VReGq7qL+Cb8TS2bR6YmDFTEEMRmRGCdgZ2DYE+W3pioTWmmZGordEbgyGo8mFKamMh1JU0tSOiVgYO35UtupQ+hPZutTmypmM26woK7d4p3LII42pHP0NT0eSzLbLjDiXEBRTuT0yDg/1FSTlB3K+maseSEXPSDjWmFXuHbJN0fcuk+4pwhthK3AkNR0q6qJx8s5qwQtaSLUm16avSUXLUcpZbdYZcR7DO44ccP3c7MHA6noKuN0tEW6tYdaa7dsKLD5aStbCyMb0bgcEV5HOsP7O3eNEkwZEspld4hw2FhyZd30cmTId/dtpJ4HQV1wca2Jb99/wck4yo/bt33/J6HG3aQnNQ1KJssteyOon+5uno2f/AG1e7/CfZ6EVZ+tVfTt6Y17ZZ8edCQypp5cKUyh0Oo3AA5Q4OD1HI6EfCu3TE6Qpp+1z3C5Otyw044eryCMtu/mT1/EFVyzi833R1U5LFtnsTdKUqZUwV1pRXWlKKZ0pUGvWVrDrjbYnSA2soLkeG66jcDggKSkg4PHB606i3sa5Jbmm7uIn6jhw3FARra2bjIJ6buUtZ+WFq/KKoN29JaHlyku+pdV2NboWlqIHEPtAKBSCFApWQQDkEGrXaNQxG594ly4N2CpcgJQDbnjllCAlPu9Cdxx8airlZdJyn1TLdG1BY5x57zbIUhkk/iSEbVfUV2UlGLtNPvr8HFVcpK8GjP0c6dt9xmftUxImvRwp9MONPiBt2GVr3OYV1UMkgHyJr0eq5A1TDiw2GHRepTjaAlTzlseCnCByo4RjJo/rC3SkOxWnRHklG4IuLDjCFJzg8qA48KjV1Tlexak4QjZM4tYanh22NJXcFqbisDDrBGx9XtDY6wffOccD+nQwFq0Pdtcn1nrB52LCe2uItDCi32hAwHHyPfI6gYr5Z7enVeuC26lRtGnQhaI5fD7RlrGQUq6lKU4IB6E+FeoAYp3LyklH7v2EjDznqlsRtq01ZbGylm22uHEQngdk0kH9eprplW2DObLUqJHkIPBS62lQP0Iqn+mGddYOlUG2PmKl2ShuS+lW0ttc59r3ckAZ469R1qu+h66yJN8nxYdwdmWpLRKkqcU6hl0KASUqUSRuG7jPu56GsVKUqbq3NdaMaipWJq8+itqEty5aLkqsdxCVfYoJ7s9kcgo90n+JPStektVuSVvsyYybZPtwDEuI+vYxAaB4KeftCvGQf/D6LXnvpQtnql2FraGhCZNsWluUezC98ZRwTtPUoJ3DyrYVPN9E9+D/ANGVKap+uG3FF+jvolMIfb3bFjcnckpOPkeRVY9IGnbbcrU9dJbM5x2BHdUEQn1NOPIxlTRI6pO0cfCtsS/M2aKl24CeESHAGlvntXn1q6YbbB2jA6D9K6TrG3kf3a7f/mv/APRUoKUZaolZShKOmTPO9DanuRu1qttokWqRBUoB+22qIpTEFkpJ3LkHqsHHHjzV/vC02++Wy8NrT2bq/V8nB4ws5bJ+S+Pzmqg/bIlxkPesrzqkwFuKUiBBtjsNpKSeArYjco/HPNSMpdhhaTl2WzWy6R0lClsoTb5B+1+8lRJT13Ac10VbSkml0/r9v8nPTbjFpvvr+56BSq81rWD3dDj8S7NK2BSwba/7Jxz7vhU5FlsTozcmM6h1l1IWhaDkKSehFcji1ujsjOMtmZK60orrSpgQGt37w3bG2bTDfkB9wIkrYWEutM4O4o/EemQCRnNctkvz647cK1WmAEMICBHTP2raA8Cgtgj6irYSAOelVy7zrFc3Cx3Q3eQ2cbYje9bZ/wDkGAg/mFWi7q1hJJp6rnV6xv3+CRv58f8ARX31hfv8Djfz/wD2VX7Z+0un7Y7JudxZeDEdxYhvOdq6tQyU/aAAjjGRhXTg1ujekNEuNIS1FKprDTrimxuLatqSobVgcg4/TNNo5K4qqL9TaJS06o79OmxJbMeIqIUoUsSkuJKyMlHQcgYz8xXDKtbjl3l3GLqlqOZIQktqZZcCUJHCQVHOMkn5k1EL1nYCyHZNkjKlKcw7tYStHIzuC8e0Dkc+WT4VjJ1pphFuEiPYW3Xynd2aoaUjO0EjOPDP9KZU5p4RN1YNZkdll0wuwd87hq5pHfZCpT2Y7BytWM454HAwKkuxuf8Avkx/Ks/86iHdVaYjTlsyLRFDQabcSpEVKl+2kKTlOOM5I+YrY5qzRragPVQUChS8pgJIGBkg8cGtam3drogUoRwn1ZIORbg8hTbmsIy0KGFJVEYII8iM1qiWuRAa7KHqmDGbznYzCjoTn5A1xydSacjmHIFkjmBI7Tc+YiQpvYoJOU46ZUnnyNYNap03IgyFt2WMiW0w4+GXYqUpISkqGTjgYHPFZadtuiDVG+/Vkt2Nz/3yY/lWf+dct0s8q826Tbpmr2FxpTamnEiMyCUkYPOa5oupdNLWtp+zRy6lYQkR4QWHPZBKk8Z25zg+QzWEbVulnfadszSUrUA1shpUVAnAJ44z1xzwDWpTTul0QOUHhvqzBrRTLEBuE1qeMgNpQEvCKx22UEFJ35znIFWi9akYs9qcmNqYmKa270h9KMJzhSj14A5PHQVXFahsiREliyQfVz63UKX3cF1JSEkYQE+ajnnjFbWL1Y5y5SodhjLjxmQ4p1yOlG5RUUhIGOmR1pZKTzJGxlGOIsnW7pfHUJcbs0RaFAFKk3AEEHxB2V99YX7/AAON/P8A/ZVegelG1ItjZeYKJAQSGYqC43gbgnBwOPZx06nFSkqfcrywhNtnxoDqFJLrTmCt1KkJVhKjnYfaxnaelY4NPKsOqia9Lv8ABumX+6W9ntplsgR2/wCJ25BI/qiovR8q5G8ykM2lyNZH0l9Ky57DbxPIbBSklKsk9MA5x1r5YER7Gw05qOG8i5pz2lxkgvoWcnGHeQkYxwQn5VcmXmpDaXWXEONqGQtCgQfqKxtRTVginJpthXWlFdaVAqcF90/F1Cw2xLclJbbXv2svFsL46Kx1HwNczejbO22lssPOIT0Q5IcUkfl3Y/pU3Sqana1wcIt3aPMJdmtbT7lqfjJYaau63FyGmiVttFoutgKAJHtKAH+WpOJbdJQkvBmdNBdQUFWF5GUlOQdnB5z86nJh9U6tiyiSli5tdzcPh2yMrb/VJcH0FWCqSqOyIRpK7POl6e0YpIT36eAMZA384x19j/zJr4dO6MICe/XAAApxhfj+SrVqrWFq0fHYfujjqUvr2IDaCokjknHkK89016R3LHNuL2pr6mbFffCYiWE78DqVgDG1GCkc+OfKlfiGsXfyej4f6NVr03UhH2w887c7cSfm2rSE8tF2dNHZBITtSsZ2pCRn2PICtC9O6NW2tBn3DCiTkb8jPgPYqc1TrNywTLS0zERJanqO5ZWpOxO9tOeAR+8zlWBxjOSK4oPpTt70OK5JgTmnnlFtSEpCglQQF8HOSCFDHHzxVY+ZpTV7e55klSUnGVr+xqk2/SUq2s25ybMDLKlKTtS4FHKgTk7PwitMSyaQhF5TVxuBW6ytgrWFkgKTgkex1/41JO+lGytqb2szlodaU62tLYIcCVbcD2s8+HhWhfpSgby43b5yoqI5eccKUhW77P2ACrBIDgzz8s0JVLWszG6W918HEqx6TW6p5y73Vbi87lFS8nPX3PHn9TRNg0ahKUifcCEjHIX+v3Pn+pqwI1rFlWyRPiRpCkNSWoqS6NgcWtSAMck4G8Zrn05rOReFQzIhJZRMdfabKSvjsxkZ3JAOQDynI460XqWvk3TTvbHwcKYGk029iD32YWmCspJSvdlQAOTs+FYxYemrbDlsQ7jKKpLaUFT6XF/dOR7tc3pB9IDDbNxsVmuSol5jgK3lO1JxypCVHjfiu7Q2u4d0Mawyrh3y8tR9z7qE/ZuKHUJV0JAIz9aj52bXPVf0itGgq+nHKzva2/t+SLuNg01KeYLN0lNNdpueTtcyUhJA24TwckcnPStU9u1xJU2U0BckqtrqAp9gqKFo2BoFSkjk5I4r1Cq/qAi43W12ZPKS532QPJtogpB+bhR+hqkajbszzJ0kso+wdF2qNCjtFhbbrbSUKWy+42VEAAn2VCttq0jbrLPXNhrlpWtJSptUhSmz8Sk8E/HrU1SpOcuZZU4rgYK60orrSpmmdKUphiPv1qF5tb0QOFp04Wy6OrTiTuQv6KArDT12N3t4cdQGpbKizKZ/9J1P3k/LxB8QQak6r15iSLRcPX9uaW8CkInRWxkvtjotI8XEc8e8MjqBTLKsJLD1EleLFbb8yhm5wmZbbawtCXU5AV51SdL+j2d3+5q1WiDcYrkgPxkFO7ar+IcDaNoSNvTir9CnRrjFalRHkPMOpC0OIOQoGt9I45O2j42rTpunB4fTjjlfjbcjrjp613Z2M7OhtvrinLJVn2OQeg4PKUnB8hXINE6fQ4081bGG3mTuacSDlBwAD15+6nr5VOUp9Uli5xuEXlorkP0fadiR4rJtzbyorCY6HXM7igeeMDqT+tbXNB6ac3brRHO5CUHr0BBHj+Ec/AVMypTMKO7JkOJaZaSVrWo4CUjkk1x2PUFs1JC77a5SJLG4oKk5GFDwIPIrfMlzNXh1p1KOF+DBWmraLa5bmGBHYW4l7DfULSUkKGfHKU/pWEPStst8ph+IypkMFxaG0rJQFLGCrBJxxnpxyal6Vmp8zNEeRT9c6K9b2+dIskeIxeZKA2qQobVLb95O7wJHGa7dJaUatEWNMnx4rl7LAaky20YK8fH5YGfHFWOhOKSyvc7H4yq6Xk3x19r8vxsapUpmFGdkyHEtstJK1rV0SkDJNQ+mI70jvN7ltqbkXAgttrHLLCf7NB8jglR+Kj5VzOK/bCeGmzmyRHMuL8JrqTwkebaSOT7yhjoDVmqj9KtxOFep34ClKUhQwV1pRXWlKKZ0pSmGFKUoArsm1TLDLduNkbDzDyi5Kt2QkLUerjRPCV+YPCvgealLTeoV6YLkR3KkHa40tJS40r+FaTyk/Ou6oq6aciXJ5MtCnYc5A2omRlbHQPI+Ck/hUCKa6e4mlx+0laVXxL1FaTtlw27vHH7+GQ29+ZpRwfyq+lbWdZ2Vaw1Il9xe8WpqFMKH/wBwAfoaND4ZDzFxwV30hHVPrBgQEwzYCwrv/eMbNvO7f72NvTbzmqt6OzqMLtQ04IfqIvK77t+9uz7Xabva3bdu3HGMfGvWnHbddorjCnY0lh5BQtIWFBST1HBrls1os2loJiW9tmJH3FZBX1J8SSeam4u57NL6nCHhXR0K/th75efuV8MlhSoeVq+wxDtXdIy3PBtlXarP5UZP9K5zfbvcvZtFmdbSf9puP2KB8QjlavkQn51TQzxnUiTcuZHgx1yJTzbLLYytxxQSlI+JNV5S5usMttpeg2RX33FAoemjySOqGz5/eUOmBzXTG0uHZCJl6lruklB3NpcSEsMnzQ2OAfxHJ+NToGK26jtuZZy3wjXHjtRGG2GG0NNNpCUIQMBIHQAVspSkKClKUAYK60orrSlFM6UpTDClKUAKUpQArBxlt5BQ62lxJ6pUMj9KzpQBEv6S0/JOXbJblHz7ugH/AErBvRmnGlbk2O3Z+MdJ/wBRUzSm1y5i6I8jRGgxYSdsWMywnyaQEj+lb6UpRhSlKAFKUoAUpSgDBXWlFdaUopnSlKYYUpSgBSlKAFKUoAUpSgBSlKAFKUoAUpSgBSlKAMFdaUpSin//2Q=="
+            alt="National High School Logo"
+            class="w-full h-full object-contain rounded-full bg-white"
+          />
+        </div>
+
+        <!-- Titles & Sync Status -->
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            National High School
+          </h1>
+          <p class="text-sm sm:text-base font-semibold text-indigo-700 leading-snug">
+            School Picnic Tracker
+          </p>
+          <div class="mt-1.5 flex items-center gap-2">
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="sync-status-text">Syncing...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- Manual Refresh Button -->
+        <button
+          id="refresh-btn"
+          type="button"
+          title="Refresh entries from Google Sheets"
+          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer"
+        >
+          <svg id="refresh-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh</span>
+        </button>
+
+        <!-- Owner Mode Toggle -->
+        <button
+          id="owner-mode-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer"
+        >
+          <svg id="owner-lock-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="owner-mode-text">Owner Mode</span>
+        </button>
+
+        <!-- Download Excel Button -->
+        <button
+          id="download-excel-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98] transition shadow-sm cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN DASHBOARD CONTENT                                                -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- 3 Summary KPI Cards -->
+    <section aria-label="Summary Statistics" class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Students</p>
+        <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-emerald-50/80 rounded-2xl p-4 sm:p-5 border border-emerald-200/90 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-semibold text-emerald-700 uppercase tracking-wider">Going (Yes)</p>
+        <p id="stat-going" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="bg-rose-50/80 rounded-2xl p-4 sm:p-5 border border-rose-200/90 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-semibold text-rose-700 uppercase tracking-wider">Not Going (No)</p>
+        <p id="stat-not-going" class="text-2xl sm:text-3xl font-bold text-rose-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Two-Column Layout: Add Student Entry (Left) & Live Shared List (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Card: Add Student Entry -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Add Student Entry</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Teacher name &amp; class stay filled for rapid entry.</p>
+        </div>
+
+        <form id="entry-form" class="space-y-4">
+          <!-- Teacher Name -->
+          <div>
+            <label for="teacher-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Teacher Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="teacher-name"
+              type="text"
+              required
+              placeholder="e.g. Mrs. Sharma"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- Class with Datalist Suggestions -->
+          <div>
+            <label for="student-class" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Class <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="student-class"
+              type="text"
+              list="class-suggestions"
+              required
+              placeholder="e.g. 5th A or FYJC"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+            <datalist id="class-suggestions">
+              <option value="Nursery"></option>
+              <option value="KG"></option>
+              <option value="1st"></option>
+              <option value="2nd"></option>
+              <option value="3rd"></option>
+              <option value="4th"></option>
+              <option value="5th"></option>
+              <option value="6th"></option>
+              <option value="7th"></option>
+              <option value="8th"></option>
+              <option value="9th"></option>
+              <option value="10th"></option>
+              <option value="11th (FYJC)"></option>
+              <option value="12th (SYJC)"></option>
+            </datalist>
+          </div>
+
+          <!-- Student Name -->
+          <div>
+            <label for="student-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Student Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="student-name"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="e.g. Aarav Patel"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- Willing to Go Toggle Buttons -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Willing to Go? <span class="text-rose-500">*</span>
+            </span>
+            <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Willing to Go">
+              <button
+                type="button"
+                id="btn-yes"
+                data-willing="Yes"
+                class="py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-emerald-600 text-white border-emerald-600 shadow-xs"
+              >
+                <span>✓</span>
+                <span>Yes</span>
+              </button>
+              <button
+                type="button"
+                id="btn-no"
+                data-willing="No"
+                class="py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+              >
+                <span>✕</span>
+                <span>No</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 active:scale-[0.99] transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Add Student</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Card: Live Shared List -->
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+        <!-- Controls Bar -->
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Live Shared List</h2>
+              <span id="filtered-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
+            </div>
+            <span id="owner-banner" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+              Owner Mode Active — Tap × to remove
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <!-- Search Input -->
+            <div class="sm:col-span-4 relative">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Search student or teacher..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <!-- Class Filter Dropdown -->
+            <div class="sm:col-span-3">
+              <select
+                id="filter-class"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="ALL">All Classes</option>
+              </select>
+            </div>
+
+            <!-- Status Filter Dropdown -->
+            <div class="sm:col-span-3">
+              <select
+                id="filter-status"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="ALL">All Status</option>
+                <option value="Yes">Going Only</option>
+                <option value="No">Not Going</option>
+              </select>
+            </div>
+
+            <!-- My Entries Only Toggle Button -->
+            <div class="sm:col-span-2">
+              <button
+                id="my-entries-btn"
+                type="button"
+                aria-pressed="false"
+                class="w-full py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap"
+              >
+                My Entries Only
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Student Name</th>
+                <th class="py-3 px-4">Class</th>
+                <th class="py-3 px-4">Teacher</th>
+                <th class="py-3 px-4 text-center">Willing</th>
+                <th id="action-col-header" class="py-3 px-4 text-right hidden">Action</th>
+              </tr>
+            </thead>
+            <tbody id="entries-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <p id="empty-state-title" class="text-sm font-semibold text-slate-700">No student entries yet</p>
+          <p id="empty-state-sub" class="text-xs text-slate-500 mt-1">Add a student using the form to get started.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- OWNER MODE PIN MODAL (NO PIN HINTS)                                   -->
+  <!-- ===================================================================== -->
+  <div id="owner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Owner Mode</h3>
+        <button id="close-owner-modal" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Enter your Owner PIN to unlock entry removal.</p>
+      <form id="owner-pin-form" class="space-y-4">
+        <div>
+          <input
+            id="owner-pin-input"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            required
+            placeholder="Enter PIN"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p id="pin-error-msg" class="text-xs text-rose-600 mt-1.5 hidden text-center font-medium">
+            Incorrect PIN. Please try again.
+          </p>
+        </div>
+        <div class="flex gap-2.5">
+          <button
+            id="cancel-owner-modal"
+            type="button"
+            class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 cursor-pointer"
+          >
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM DELETE CONFIRMATION MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Remove Entry?</h3>
+      <p id="delete-modal-text" class="text-sm text-slate-600 mb-5">
+        Are you sure you want to remove this student from the picnic list?
+      </p>
+      <div class="flex gap-2.5">
+        <button
+          id="cancel-delete-btn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-delete-btn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 cursor-pointer"
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT                                                    -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSNKKJZnsEQfSKGKMNRSumIBEP9C6d6Ln5fDVdtOlD5JMMpIsfA9uABxcedAgm_kg/exec";
+    const ADMIN_PIN = "1234";
+
+    const STORAGE_KEY_ENTRIES = "nhs_picnic_entries_v1";
+    const STORAGE_KEY_TEACHER = "nhs_last_teacher_v1";
+    const STORAGE_KEY_CLASS = "nhs_last_class_v1";
+
+    const STANDARD_CLASSES = [
+      "Nursery", "KG",
+      "1st", "2nd", "3rd", "4th", "5th",
+      "6th", "7th", "8th", "9th", "10th",
+      "11th (FYJC)", "12th (SYJC)"
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let entries = [];
+    let selectedWilling = "Yes";
+    let isOwnerMode = false;
+    let onlyMyEntries = false;
+    let isFetching = false;
+    let pendingDelete = null;
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const syncBadge = document.getElementById("sync-badge");
+    const syncDot = document.getElementById("sync-dot");
+    const syncStatusText = document.getElementById("sync-status-text");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const refreshIcon = document.getElementById("refresh-icon");
+
+    const ownerModeBtn = document.getElementById("owner-mode-btn");
+    const ownerModeText = document.getElementById("owner-mode-text");
+    const ownerLockIcon = document.getElementById("owner-lock-icon");
+    const ownerBanner = document.getElementById("owner-banner");
+    const actionColHeader = document.getElementById("action-col-header");
+
+    const downloadExcelBtn = document.getElementById("download-excel-btn");
+
+    const statTotal = document.getElementById("stat-total");
+    const statGoing = document.getElementById("stat-going");
+    const statNotGoing = document.getElementById("stat-not-going");
+
+    const entryForm = document.getElementById("entry-form");
+    const teacherNameInput = document.getElementById("teacher-name");
+    const studentClassInput = document.getElementById("student-class");
+    const studentNameInput = document.getElementById("student-name");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+
+    const searchInput = document.getElementById("search-input");
+    const filterClass = document.getElementById("filter-class");
+    const filterStatus = document.getElementById("filter-status");
+    const myEntriesBtn = document.getElementById("my-entries-btn");
+    const filteredCountBadge = document.getElementById("filtered-count-badge");
+    const entriesTableBody = document.getElementById("entries-table-body");
+    const emptyState = document.getElementById("empty-state");
+    const emptyStateTitle = document.getElementById("empty-state-title");
+    const emptyStateSub = document.getElementById("empty-state-sub");
+
+    const ownerModal = document.getElementById("owner-modal");
+    const closeOwnerModalBtn = document.getElementById("close-owner-modal");
+    const cancelOwnerModalBtn = document.getElementById("cancel-owner-modal");
+    const ownerPinForm = document.getElementById("owner-pin-form");
+    const ownerPinInput = document.getElementById("owner-pin-input");
+    const pinErrorMsg = document.getElementById("pin-error-msg");
+
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteModalText = document.getElementById("delete-modal-text");
+    const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
+    const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+
+    const toastContainer = document.getElementById("toast-container");
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const palette = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-800 text-white",
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg transition-all duration-200 ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function setSyncBadge(state, label) {
+      if (state === "synced") {
+        syncBadge.className = "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        syncDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        syncStatusText.textContent = label || "Synced with Google Sheets";
+      } else if (state === "error") {
+        syncBadge.className = "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+        syncDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        syncStatusText.textContent = label || "Sync Error — Check Deployment";
+      } else {
+        syncBadge.className = "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        syncDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        syncStatusText.textContent = label || "Local Preview Mode";
+      }
+    }
+
+    // Normalize entry keys from Google Sheets or localStorage
+    function normalizeEntry(raw) {
+      return {
+        id: String(raw.id || Date.now()),
+        timestamp: String(raw.timestamp || ""),
+        teacher: String(raw.teacher || raw.teacherName || "").trim(),
+        className: String(raw.className || raw.studentClass || raw.class || "").trim(),
+        student: String(raw.student || raw.studentName || "").trim(),
+        willing: raw.willing === "No" ? "No" : "Yes",
+      };
+    }
+
+    // =========================================================================
+    // STORAGE & GOOGLE SHEETS SYNC
+    // =========================================================================
+    function loadCachedEntries() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ENTRIES);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            entries = parsed.map(normalizeEntry);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load local cache:", err);
+      }
+    }
+
+    function saveCachedEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+      } catch (err) {
+        console.error("Failed to save local cache:", err);
+      }
+    }
+
+    async function fetchFromGoogleSheets(showFeedback = false) {
+      if (isFetching) return;
+      isFetching = true;
+      refreshIcon.classList.add("animate-spin");
+
+      try {
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "GET",
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        if (data && data.status === "ok" && Array.isArray(data.entries)) {
+          entries = data.entries.map(normalizeEntry).reverse();
+          saveCachedEntries();
+          setSyncBadge("synced", "Synced with Google Sheets");
+          renderAll();
+          if (showFeedback) showToast("Synced with Google Sheets", "success");
+        } else {
+          throw new Error("Unexpected response payload");
+        }
+      } catch (err) {
+        console.warn("Google Sheets sync error:", err);
+        setSyncBadge("error", "Sync Error — Check Deployment");
+        if (showFeedback) showToast("Could not reach Google Sheets (using local data)", "error");
+      } finally {
+        isFetching = false;
+        refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    async function addStudentEntry(entry) {
+      // Optimistically update UI & localStorage immediately
+      entries.unshift(entry);
+      saveCachedEntries();
+      renderAll();
+      showToast(`Added ${entry.student}`, "success");
+
+      // Send to Google Sheets
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            id: entry.id,
+            timestamp: entry.timestamp,
+            teacher: entry.teacher,
+            className: entry.className,
+            student: entry.student,
+            willing: entry.willing,
+          }),
+        });
+      } catch (err) {
+        console.error("Error posting new entry:", err);
+        showToast("Saved locally — will retry sync", "error");
+      }
+    }
+
+    async function removeStudentEntry(id, studentName) {
+      entries = entries.filter((e) => e.id !== id);
+      saveCachedEntries();
+      renderAll();
+      showToast(`Removed ${studentName}`, "info");
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            id: id,
+          }),
+        });
+      } catch (err) {
+        console.error("Error posting delete:", err);
+      }
+    }
+
+    // =========================================================================
+    // RENDERING & FILTERS
+    // =========================================================================
+    function updateClassFilterOptions() {
+      const currentSelection = filterClass.value;
+      const dynamicClasses = entries.map((e) => e.className).filter(Boolean);
+      const mergedClasses = [...new Set([...STANDARD_CLASSES, ...dynamicClasses])];
+
+      filterClass.innerHTML = '<option value="ALL">All Classes</option>';
+      mergedClasses.forEach((cls) => {
+        const option = document.createElement("option");
+        option.value = cls;
+        option.textContent = cls;
+        filterClass.appendChild(option);
+      });
+
+      if (mergedClasses.includes(currentSelection)) {
+        filterClass.value = currentSelection;
+      }
+    }
+
+    function getFilteredEntries() {
+      const query = searchInput.value.trim().toLowerCase();
+      const clsFilter = filterClass.value;
+      const statusFilter = filterStatus.value;
+      const currentTeacher = teacherNameInput.value.trim().toLowerCase();
+
+      return entries.filter((item) => {
+        if (onlyMyEntries) {
+          if (!currentTeacher || item.teacher.toLowerCase() !== currentTeacher) {
+            return false;
+          }
+        }
+        if (clsFilter !== "ALL" && item.className !== clsFilter) {
+          return false;
+        }
+        if (statusFilter !== "ALL" && item.willing !== statusFilter) {
+          return false;
+        }
+        if (query) {
+          const matchStudent = item.student.toLowerCase().includes(query);
+          const matchTeacher = item.teacher.toLowerCase().includes(query);
+          if (!matchStudent && !matchTeacher) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStats() {
+      const total = entries.length;
+      const going = entries.filter((e) => e.willing === "Yes").length;
+      const notGoing = entries.filter((e) => e.willing === "No").length;
+
+      statTotal.textContent = total;
+      statGoing.textContent = going;
+      statNotGoing.textContent = notGoing;
+    }
+
+    function renderTable() {
+      const filtered = getFilteredEntries();
+      filteredCountBadge.textContent = filtered.length;
+      actionColHeader.classList.toggle("hidden", !isOwnerMode);
+
+      if (filtered.length === 0) {
+        entriesTableBody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        if (entries.length === 0) {
+          emptyStateTitle.textContent = "No student entries yet";
+          emptyStateSub.textContent = "Add a student using the form to get started.";
+        } else if (onlyMyEntries && !teacherNameInput.value.trim()) {
+          emptyStateTitle.textContent = "Enter your Teacher Name";
+          emptyStateSub.textContent = "Type your Teacher Name in the form to view only your entries.";
+        } else {
+          emptyStateTitle.textContent = "No matching entries";
+          emptyStateSub.textContent = "Try adjusting your search or filter settings.";
+        }
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      entriesTableBody.innerHTML = filtered
+        .map((item) => {
+          const isGoing = item.willing === "Yes";
+          const pillClass = isGoing
+            ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+            : "bg-rose-100 text-rose-800 border-rose-200";
+
+          const actionCell = isOwnerMode
+            ? `<td class="py-3 px-4 text-right">
+                 <button
+                   type="button"
+                   data-delete-id="${escapeHtml(item.id)}"
+                   data-student-name="${escapeHtml(item.student)}"
+                   title="Remove entry"
+                   class="delete-row-btn inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white font-bold text-base leading-none transition cursor-pointer"
+                 >
+                   &times;
+                 </button>
+               </td>`
+            : "";
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.student)}</td>
+              <td class="py-3 px-4 text-slate-600">${escapeHtml(item.className)}</td>
+              <td class="py-3 px-4 text-slate-600">${escapeHtml(item.teacher)}</td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${pillClass}">
+                  ${isGoing ? "Yes" : "No"}
+                </span>
+              </td>
+              ${actionCell}
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      updateClassFilterOptions();
+      renderTable();
+    }
+
+    // =========================================================================
+    // TWO-SHEET EXCEL EXPORT
+    // =========================================================================
+    function exportToExcel() {
+      if (entries.length === 0) {
+        showToast("No entries available to export", "info");
+        return;
+      }
+
+      try {
+        const formatRow = (e) => ({
+          "Student Name": e.student,
+          "Class": e.className,
+          "Teacher": e.teacher,
+          "Willing": e.willing,
+        });
+
+        const picnicRows = entries.map(formatRow);
+        const goingRows = entries.filter((e) => e.willing === "Yes").map(formatRow);
+
+        const wb = XLSX.utils.book_new();
+
+        const wsPicnic = XLSX.utils.json_to_sheet(picnicRows);
+        wsPicnic["!cols"] = [{ wch: 24 }, { wch: 16 }, { wch: 22 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsPicnic, "Picnic");
+
+        const wsGoing = XLSX.utils.json_to_sheet(
+          goingRows.length > 0
+            ? goingRows
+            : [{ "Student Name": "", "Class": "", "Teacher": "", "Willing": "" }]
+        );
+        wsGoing["!cols"] = [{ wch: 24 }, { wch: 16 }, { wch: 22 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsGoing, "Going only");
+
+        XLSX.writeFile(wb, "National_High_School_Picnic_List.xlsx");
+        showToast("Downloaded National_High_School_Picnic_List.xlsx", "success");
+      } catch (err) {
+        console.error("Excel export error:", err);
+        showToast("Failed to generate Excel file", "error");
+      }
+    }
+
+    // =========================================================================
+    // UI INTERACTION HANDLERS
+    // =========================================================================
+    function setWillingChoice(value) {
+      selectedWilling = value;
+      if (value === "Yes") {
+        btnYes.className = "py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-emerald-600 text-white border-emerald-600 shadow-xs";
+        btnNo.className = "py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200";
+      } else {
+        btnNo.className = "py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-rose-600 text-white border-rose-600 shadow-xs";
+        btnYes.className = "py-3 px-3 rounded-xl text-sm font-semibold border-2 transition flex items-center justify-center gap-1.5 cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200";
+      }
+    }
+
+    function setOwnerMode(active) {
+      isOwnerMode = active;
+      ownerBanner.classList.toggle("hidden", !active);
+
+      if (active) {
+        ownerModeText.textContent = "Exit Owner Mode";
+        ownerModeBtn.className = "inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 active:scale-[0.98] transition cursor-pointer";
+        ownerLockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />';
+      } else {
+        ownerModeText.textContent = "Owner Mode";
+        ownerModeBtn.className = "inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer";
+        ownerLockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />';
+      }
+      renderTable();
+    }
+
+    function openPinModal() {
+      ownerPinInput.value = "";
+      pinErrorMsg.classList.add("hidden");
+      ownerModal.classList.remove("hidden");
+      ownerModal.classList.add("flex");
+      setTimeout(() => ownerPinInput.focus(), 50);
+    }
+
+    function closePinModal() {
+      ownerModal.classList.add("hidden");
+      ownerModal.classList.remove("flex");
+    }
+
+    function openDeleteModal(id, studentName) {
+      pendingDelete = { id, studentName };
+      deleteModalText.textContent = `Are you sure you want to remove "${studentName}" from the picnic list?`;
+      deleteModal.classList.remove("hidden");
+      deleteModal.classList.add("flex");
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      deleteModal.classList.add("hidden");
+      deleteModal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    btnYes.addEventListener("click", () => setWillingChoice("Yes"));
+    btnNo.addEventListener("click", () => setWillingChoice("No"));
+
+    entryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const teacher = teacherNameInput.value.trim();
+      const className = studentClassInput.value.trim();
+      const student = studentNameInput.value.trim();
+
+      if (!teacher || !className || !student) {
+        showToast("Please fill in all required fields", "error");
+        return;
+      }
+
+      // Remember teacher & class for rapid batch entry
+      try {
+        localStorage.setItem(STORAGE_KEY_TEACHER, teacher);
+        localStorage.setItem(STORAGE_KEY_CLASS, className);
+      } catch (err) {
+        console.warn("Could not save teacher/class preference:", err);
+      }
+
+      const newEntry = {
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        teacher,
+        className,
+        student,
+        willing: selectedWilling,
+      };
+
+      await addStudentEntry(newEntry);
+
+      // Keep Teacher Name & Class filled, clear Student Name, reset Willing to Yes, focus Student Name
+      studentNameInput.value = "";
+      setWillingChoice("Yes");
+      studentNameInput.focus();
+    });
+
+    // Event delegation for Owner Mode delete buttons
+    entriesTableBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".delete-row-btn");
+      if (!btn || !isOwnerMode) return;
+      const id = btn.getAttribute("data-delete-id");
+      const studentName = btn.getAttribute("data-student-name");
+      if (id) openDeleteModal(id, studentName);
+    });
+
+    // Delete Confirmation Modal Actions
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    confirmDeleteBtn.addEventListener("click", () => {
+      if (pendingDelete) {
+        removeStudentEntry(pendingDelete.id, pendingDelete.studentName);
+        closeDeleteModal();
+      }
+    });
+
+    // Filters & Search
+    searchInput.addEventListener("input", renderTable);
+    filterClass.addEventListener("change", renderTable);
+    filterStatus.addEventListener("change", renderTable);
+    teacherNameInput.addEventListener("input", () => {
+      if (onlyMyEntries) renderTable();
+    });
+
+    myEntriesBtn.addEventListener("click", () => {
+      onlyMyEntries = !onlyMyEntries;
+      myEntriesBtn.setAttribute("aria-pressed", String(onlyMyEntries));
+      if (onlyMyEntries) {
+        myEntriesBtn.className = "w-full py-2 px-2.5 rounded-xl text-xs font-semibold border border-indigo-600 bg-indigo-50 text-indigo-700 transition cursor-pointer whitespace-nowrap";
+      } else {
+        myEntriesBtn.className = "w-full py-2 px-2.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap";
+      }
+      renderTable();
+    });
+
+    // Owner Mode Modal Actions
+    ownerModeBtn.addEventListener("click", () => {
+      if (isOwnerMode) {
+        setOwnerMode(false);
+        showToast("Exited Owner Mode", "info");
+      } else {
+        openPinModal();
+      }
+    });
+    closeOwnerModalBtn.addEventListener("click", closePinModal);
+    cancelOwnerModalBtn.addEventListener("click", closePinModal);
+    ownerModal.addEventListener("click", (e) => {
+      if (e.target === ownerModal) closePinModal();
+    });
+    ownerPinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (ownerPinInput.value.trim() === ADMIN_PIN) {
+        closePinModal();
+        setOwnerMode(true);
+        showToast("Owner Mode unlocked", "success");
+      } else {
+        pinErrorMsg.classList.remove("hidden");
+        ownerPinInput.select();
+      }
+    });
+
+    // Header Actions
+    refreshBtn.addEventListener("click", () => fetchFromGoogleSheets(true));
+    downloadExcelBtn.addEventListener("click", exportToExcel);
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    (function init() {
+      // Restore remembered Teacher Name & Class
+      try {
+        const lastTeacher = localStorage.getItem(STORAGE_KEY_TEACHER);
+        const lastClass = localStorage.getItem(STORAGE_KEY_CLASS);
+        if (lastTeacher) teacherNameInput.value = lastTeacher;
+        if (lastClass) studentClassInput.value = lastClass;
+      } catch (err) {
+        console.warn("Could not restore form preferences:", err);
+      }
+
+      // Load local cache immediately for instant render, then sync with Google Sheets
+      loadCachedEntries();
+      renderAll();
+      fetchFromGoogleSheets(false);
+
+      // Auto-refresh from Google Sheets every 15 seconds
+      setInterval(() => fetchFromGoogleSheets(false), 15000);
+    })();
+  </script>
+</body>
+</html>
